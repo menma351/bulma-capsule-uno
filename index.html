@@ -38,6 +38,7 @@ h1 { color: #ff4466; font-size: 1.6rem; margin-bottom: 4px; }
   flex-direction: column;
   overflow: hidden;
   padding: 8px;
+  position: relative;
 }
 .discard-area {
   text-align: center;
@@ -46,6 +47,7 @@ h1 { color: #ff4466; font-size: 1.6rem; margin-bottom: 4px; }
   background: rgba(255,255,255,0.05);
   border-radius: 12px;
   flex-shrink: 0;
+  position: relative;
 }
 .top-card {
   width: 110px;
@@ -62,6 +64,7 @@ h1 { color: #ff4466; font-size: 1.6rem; margin-bottom: 4px; }
   box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   text-align: center;
   overflow: hidden;
+  transition: transform 0.3s ease;
 }
 .top-card img, .card img {
   width: 100%;
@@ -93,12 +96,13 @@ h1 { color: #ff4466; font-size: 1.6rem; margin-bottom: 4px; }
   cursor: pointer;
   font-weight: bold;
   font-size: 0.72rem;
-  transition: transform 0.1s;
+  transition: transform 0.15s ease, box-shadow 0.15s;
   box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   text-align: center;
   overflow: hidden;
+  position: relative;
 }
-.card:active { transform: scale(1.06); }
+.card:active { transform: scale(1.05); }
 .controls {
   display: flex;
   justify-content: center;
@@ -142,6 +146,33 @@ button:active { transform: scale(0.97); }
   border-radius: 16px;
   max-width: 90%;
 }
+/* Animaciones propias */
+@keyframes flyToDiscard {
+  0% { transform: translate(var(--start-x), var(--start-y)) scale(0.8) rotate(-10deg); opacity: 0.7; }
+  60% { transform: translate(0, 0) scale(1.1) rotate(5deg); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes drawFromDeck {
+  0% { transform: translate(0, -80px) scale(0.6) rotate(15deg); opacity: 0; }
+  70% { transform: translate(0, 10px) scale(1.05); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes specialPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,68,102,0.7); }
+  50% { box-shadow: 0 0 20px 10px rgba(255,68,102,0.3); }
+}
+.flying-card {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  animation: flyToDiscard 0.55s ease-out forwards;
+}
+.drawing-card {
+  animation: drawFromDeck 0.45s ease-out;
+}
+.special-effect {
+  animation: specialPulse 0.6s ease-in-out;
+}
 @media (min-width: 800px) {
   .card { width: 100px; height: 150px; font-size: 0.85rem; }
   .top-card { width: 130px; height: 185px; }
@@ -182,7 +213,6 @@ button:active { transform: scale(0.97); }
 </div>
 
 <script>
-// Fullscreen helper for apps
 function requestFullscreen() {
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen();
@@ -303,12 +333,47 @@ function isValid(card) {
   return card.color === currentColor || card.value === top.value || card.color === 'negro';
 }
 
+function animatePlay(cardElement, callback) {
+  const rect = cardElement.getBoundingClientRect();
+  const topRect = document.getElementById('topCard').getBoundingClientRect();
+  const fly = cardElement.cloneNode(true);
+  fly.classList.add('flying-card');
+  fly.style.left = rect.left + 'px';
+  fly.style.top = rect.top + 'px';
+  fly.style.width = rect.width + 'px';
+  fly.style.height = rect.height + 'px';
+  fly.style.setProperty('--start-x', (rect.left - topRect.left) + 'px');
+  fly.style.setProperty('--start-y', (rect.top - topRect.top) + 'px');
+  document.body.appendChild(fly);
+  cardElement.style.opacity = '0';
+  setTimeout(() => {
+    fly.remove();
+    cardElement.style.opacity = '1';
+    callback();
+  }, 520);
+}
+
+function animateDraw(handDiv) {
+  const last = handDiv.lastElementChild;
+  if (last) last.classList.add('drawing-card');
+}
+
 function playCard(hand, index, isPlayer) {
   const card = hand[index];
   if (!isValid(card) && isPlayer) {
     log('Esa carta no se puede jugar ahora');
     return;
   }
+  const handDiv = document.getElementById('playerHand');
+  const cardEl = handDiv.children[index];
+  if (isPlayer && cardEl) {
+    animatePlay(cardEl, () => finishPlay(hand, index, isPlayer, card));
+  } else {
+    finishPlay(hand, index, isPlayer, card);
+  }
+}
+
+function finishPlay(hand, index, isPlayer, card) {
   hand.splice(index, 1);
   discard.push(card);
   if (card.color !== 'negro') currentColor = card.color;
@@ -326,6 +391,10 @@ function playCard(hand, index, isPlayer) {
 function applyEffect(card, isPlayer) {
   const targetHand = isPlayer ? aiHand : playerHand;
   const char = card.character || '';
+  const topCard = document.getElementById('topCard');
+  if (card.special) topCard.classList.add('special-effect');
+  setTimeout(() => topCard.classList.remove('special-effect'), 600);
+
   switch(card.value) {
     case 'plus2':
       draw(targetHand, 2);
@@ -376,7 +445,10 @@ function drawCard() {
   log('Robaste una carta');
   turn = 'ai';
   render();
-  setTimeout(aiTurn, 600);
+  setTimeout(() => {
+    animateDraw(document.getElementById('playerHand'));
+    setTimeout(aiTurn, 500);
+  }, 50);
 }
 
 function aiTurn() {
@@ -444,7 +516,6 @@ function log(msg) {
   l.innerHTML = `<div>• ${msg}</div>` + l.innerHTML;
 }
 
-// Auto-request fullscreen on first interaction in packaged apps
 document.addEventListener('click', requestFullscreen, { once: true });
 </script>
 </body>
