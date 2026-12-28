@@ -36,9 +36,11 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   justify-content: center;
   align-items: center;
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1rem;
   margin: 10px auto;
   box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  text-align: center;
+  padding: 5px;
 }
 .hand {
   display: flex;
@@ -59,10 +61,13 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   align-items: center;
   cursor: pointer;
   font-weight: bold;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   transition: all 0.15s;
   user-select: none;
   box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  text-align: center;
+  padding: 4px;
+  line-height: 1.2;
 }
 .card:active, .card:hover { transform: scale(1.08); }
 .controls {
@@ -98,8 +103,15 @@ button:active { transform: scale(0.96); }
 .color-rojo { background: linear-gradient(145deg, #f44336, #d32f2f); }
 .color-amarillo { background: linear-gradient(145deg, #FFEB3B, #FBC02D); color: #000; }
 .color-negro { background: linear-gradient(145deg, #6a1b9a, #4a148c); }
+.team-select {
+  text-align: center;
+  margin: 20px;
+  padding: 15px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 12px;
+}
 @media (max-width: 600px) {
-  .card { width: 75px; height: 110px; font-size: 0.85rem; }
+  .card { width: 75px; height: 110px; font-size: 0.75rem; }
   .top-card { width: 100px; height: 145px; }
   h1 { font-size: 1.5rem; }
 }
@@ -108,17 +120,23 @@ button:active { transform: scale(0.96); }
 <body>
 <div class="header">
   <h1>Bulma’s Capsule UNO</h1>
-  <div class="status" id="status">Cargando...</div>
+  <div class="status" id="status">Elige tu equipo</div>
 </div>
 
-<div class="game-area">
+<div class="team-select" id="teamSelect">
+  <h3>Elige tu equipo</h3>
+  <button onclick="selectTeam('dbz')">Equipo DBZ (Azul)</button>
+  <button onclick="selectTeam('mha')" style="background:#f44336;">Equipo MHA (Rojo)</button>
+</div>
+
+<div class="game-area" id="gameArea" style="display:none;">
   <div class="discard-area">
     <div>Carta superior</div>
     <div class="top-card" id="topCard">-</div>
     <div id="colorInfo"></div>
   </div>
 
-  <div style="text-align:center; margin:10px 0;"><strong>Tu mano</strong></div>
+  <div style="text-align:center; margin:10px 0;"><strong>Tu mano</strong> <span id="playerTeam"></span></div>
   <div class="hand" id="playerHand"></div>
 
   <div class="controls">
@@ -130,6 +148,25 @@ button:active { transform: scale(0.96); }
 </div>
 
 <script>
+const teams = {
+  azul: {
+    name: 'DBZ',
+    characters: ['Bulma', 'Milk', 'Videl', 'Android 18']
+  },
+  rojo: {
+    name: 'MHA',
+    characters: ['Ochaco Uraraka', 'Momo Yaoyorozu', 'Tsuyu Asui', 'Mina Ashido']
+  },
+  amarillo: {
+    name: 'Dragon Ball',
+    characters: ['Goku', 'Vegeta', 'Gohan', 'Piccolo']
+  },
+  negro: {
+    name: 'Vore Special',
+    characters: ['Vorella', 'Predadora', 'Glotona', 'Capsule']
+  }
+};
+
 const colors = ['azul', 'rojo', 'amarillo', 'negro'];
 const numbers = [0,1,2,3,4,5,6,7,8,9];
 const specials = [
@@ -147,22 +184,30 @@ const specials = [
 ];
 
 let deck = [], discard = [], playerHand = [], aiHand = [], currentColor = 'azul', turn = 'player';
+let playerTeam = 'dbz';
+
+function getRandomCharacter(color) {
+  const chars = teams[color]?.characters || ['???'];
+  return chars[Math.floor(Math.random() * chars.length)];
+}
 
 function createDeck() {
   deck = [];
   colors.forEach(color => {
     numbers.forEach(n => {
-      deck.push({color, value: n, name: n.toString()});
-      if (n !== 0) deck.push({color, value: n, name: n.toString()});
+      const char = getRandomCharacter(color);
+      deck.push({color, value: n, name: n.toString(), character: char});
+      if (n !== 0) deck.push({color, value: n, name: n.toString(), character: char});
     });
     specials.slice(0,5).forEach(s => {
-      deck.push({color, value: s.type, name: s.name, special: true});
+      const char = getRandomCharacter(color);
+      deck.push({color, value: s.type, name: s.name, special: true, character: char});
     });
   });
   for (let i=0; i<4; i++) {
-    deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true});
-    deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true});
-    deck.push({color: 'negro', value: 'comer', name: 'Comer', special: true});
+    deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true, character: getRandomCharacter('negro')});
+    deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true, character: getRandomCharacter('negro')});
+    deck.push({color: 'negro', value: 'comer', name: 'Comer', special: true, character: getRandomCharacter('negro')});
   }
   shuffle(deck);
 }
@@ -174,6 +219,13 @@ function shuffle(a) {
   }
 }
 
+function selectTeam(team) {
+  playerTeam = team;
+  document.getElementById('teamSelect').style.display = 'none';
+  document.getElementById('gameArea').style.display = 'block';
+  newGame();
+}
+
 function newGame() {
   createDeck();
   playerHand = deck.splice(0,7);
@@ -181,7 +233,9 @@ function newGame() {
   discard = [deck.pop()];
   currentColor = discard[0].color || 'azul';
   turn = 'player';
-  log('¡Nueva partida! Tu turno.');
+  const teamName = playerTeam === 'dbz' ? 'DBZ (Azul)' : 'MHA (Rojo)';
+  document.getElementById('playerTeam').textContent = `(Equipo ${teamName})`;
+  log(`¡Nueva partida! Equipo ${teamName}. Tu turno.`);
   render();
 }
 
@@ -213,10 +267,11 @@ function playCard(hand, index, isPlayer) {
 
 function applyEffect(card, isPlayer) {
   const targetHand = isPlayer ? aiHand : playerHand;
+  const char = card.character || '';
   switch(card.value) {
     case 'plus2':
       draw(targetHand, 2);
-      log('+2 aplicado');
+      log(`+2 aplicado (${char})`);
       break;
     case 'plus4':
       draw(targetHand, 4);
@@ -225,19 +280,19 @@ function applyEffect(card, isPlayer) {
       break;
     case 'skip':
       turn = turn === 'player' ? 'ai' : 'player';
-      log('Skip');
+      log(`Skip (${char})`);
       break;
     case 'vore':
       draw(targetHand, 3);
-      log('Vore! Roba 3 cartas');
+      log(`Vore! ${char} actúa. Roba 3`);
       break;
     case 'digestion':
       draw(targetHand, 4);
-      log('Digestión! Roba 4');
+      log(`Digestión! ${char}. Roba 4`);
       break;
     case 'comer':
       draw(targetHand, 5);
-      log('Comer! Roba 5');
+      log(`Comer! ${char}. Roba 5`);
       break;
     case 'bulmatime':
       log('Bulma Time! ¡Bulma!');
@@ -268,7 +323,6 @@ function drawCard() {
 
 function aiTurn() {
   let played = false;
-  // Prioritize specials then any valid
   const priorities = ['comer','digestion','vore','plus4','plus2','skip'];
   for (let p of priorities) {
     for (let i=0; i<aiHand.length; i++) {
@@ -303,7 +357,7 @@ function render() {
   playerHand.forEach((c, i) => {
     const div = document.createElement('div');
     div.className = `card color-${c.color}`;
-    div.innerHTML = `<div>${c.name}</div><small style="opacity:0.8">${c.color}</small>`;
+    div.innerHTML = `<div>${c.name}</div><small style="font-size:0.7rem; opacity:0.9">${c.character || c.color}</small>`;
     div.onclick = () => { if (turn==='player') playCard(playerHand, i, true); };
     handDiv.appendChild(div);
   });
@@ -311,9 +365,9 @@ function render() {
   const top = discard[discard.length-1];
   const topCard = document.getElementById('topCard');
   topCard.className = `top-card color-${top.color || currentColor}`;
-  topCard.innerHTML = `<div>${top.name}</div><small>${top.color || ''}</small>`;
+  topCard.innerHTML = `<div>${top.name}</div><small>${top.character || top.color}</small>`;
 
-  document.getElementById('colorInfo').textContent = `Color actual: ${currentColor.toUpperCase()}`;
+  document.getElementById('colorInfo').textContent = `Color actual: ${currentColor.toUpperCase()} (${teams[currentColor]?.name || ''})`;
   document.getElementById('status').textContent = `Turno: ${turn === 'player' ? 'TÚ' : 'IA'} | Cartas IA: ${aiHand.length} | Mazo: ${deck.length}`;
 }
 
@@ -321,8 +375,6 @@ function log(msg) {
   const l = document.getElementById('log');
   l.innerHTML = `<div>• ${msg}</div>` + l.innerHTML;
 }
-
-newGame();
 </script>
 </body>
 </html>
