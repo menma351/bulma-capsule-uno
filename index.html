@@ -2,33 +2,54 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1a2a">
 <title>Bulma’s Capsule UNO</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body {
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background: linear-gradient(135deg, #0a1a2a 0%, #1a0a2a 100%);
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1a2a;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #fff;
-  min-height: 100vh;
-  overflow-x: hidden;
   touch-action: manipulation;
 }
-.header { padding: 15px; text-align: center; background: rgba(0,0,0,0.4); }
-h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
-.status { font-size: 0.95rem; opacity: 0.9; }
-.game-area { padding: 10px; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #0a1a2a 0%, #1a0a2a 100%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.header {
+  padding: 12px 15px;
+  text-align: center;
+  background: rgba(0,0,0,0.5);
+  flex-shrink: 0;
+}
+h1 { color: #ff4466; font-size: 1.6rem; margin-bottom: 4px; }
+.status { font-size: 0.9rem; opacity: 0.9; }
+.game-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px;
+}
 .discard-area {
   text-align: center;
-  margin: 15px 0;
-  padding: 15px;
+  margin-bottom: 8px;
+  padding: 10px;
   background: rgba(255,255,255,0.05);
   border-radius: 12px;
+  flex-shrink: 0;
 }
 .top-card {
-  display: inline-block;
-  width: 120px;
-  height: 170px;
+  width: 110px;
+  height: 155px;
   border-radius: 12px;
   border: 3px solid #fff;
   display: flex;
@@ -36,31 +57,33 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   justify-content: center;
   align-items: center;
   font-weight: bold;
-  font-size: 0.95rem;
-  margin: 10px auto;
+  font-size: 0.9rem;
+  margin: 8px auto;
   box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   text-align: center;
-  padding: 5px;
   overflow: hidden;
-  position: relative;
 }
 .top-card img, .card img {
   width: 100%;
-  height: 70%;
+  height: 65%;
   object-fit: cover;
   border-radius: 8px 8px 0 0;
+}
+.hand-container {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .hand {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 20px 0;
-  min-height: 180px;
+  gap: 8px;
+  padding: 10px 5px;
 }
 .card {
-  width: 90px;
-  height: 140px;
+  width: 82px;
+  height: 125px;
   border-radius: 10px;
   border: 2px solid #fff;
   display: flex;
@@ -69,44 +92,43 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   align-items: center;
   cursor: pointer;
   font-weight: bold;
-  font-size: 0.75rem;
-  transition: all 0.15s;
-  user-select: none;
+  font-size: 0.72rem;
+  transition: transform 0.1s;
   box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   text-align: center;
-  padding: 4px;
   overflow: hidden;
-  position: relative;
 }
-.card:active, .card:hover { transform: scale(1.08); }
+.card:active { transform: scale(1.06); }
 .controls {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  padding: 15px;
-  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.3);
 }
 button {
-  padding: 14px 24px;
+  padding: 12px 20px;
   background: #ff4466;
   border: none;
   color: white;
   border-radius: 10px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: bold;
   cursor: pointer;
-  min-width: 140px;
+  min-width: 130px;
 }
-button:active { transform: scale(0.96); }
+button:active { transform: scale(0.97); }
 .log {
-  background: rgba(0,0,0,0.6);
-  margin: 15px;
-  padding: 12px;
+  background: rgba(0,0,0,0.7);
+  margin: 8px;
+  padding: 10px;
   border-radius: 10px;
-  max-height: 180px;
+  max-height: 120px;
   overflow-y: auto;
-  font-size: 0.85rem;
-  line-height: 1.4;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  flex-shrink: 0;
 }
 .color-azul { background: linear-gradient(145deg, #2196F3, #1976D2); }
 .color-rojo { background: linear-gradient(145deg, #f44336, #d32f2f); }
@@ -114,15 +136,16 @@ button:active { transform: scale(0.96); }
 .color-negro { background: linear-gradient(145deg, #6a1b9a, #4a148c); }
 .team-select {
   text-align: center;
-  margin: 20px;
-  padding: 15px;
-  background: rgba(0,0,0,0.5);
-  border-radius: 12px;
+  margin: auto;
+  padding: 20px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 16px;
+  max-width: 90%;
 }
-@media (max-width: 600px) {
-  .card { width: 78px; height: 120px; font-size: 0.7rem; }
-  .top-card { width: 105px; height: 150px; }
-  h1 { font-size: 1.5rem; }
+@media (min-width: 800px) {
+  .card { width: 100px; height: 150px; font-size: 0.85rem; }
+  .top-card { width: 130px; height: 185px; }
+  .log { max-height: 160px; }
 }
 </style>
 </head>
@@ -135,7 +158,7 @@ button:active { transform: scale(0.96); }
 <div class="team-select" id="teamSelect">
   <h3>Elige tu equipo</h3>
   <button onclick="selectTeam('dbz')">Equipo DBZ (Azul)</button>
-  <button onclick="selectTeam('mha')" style="background:#f44336;">Equipo MHA (Rojo)</button>
+  <button onclick="selectTeam('mha')" style="background:#f44336; margin-top:10px;">Equipo MHA (Rojo)</button>
 </div>
 
 <div class="game-area" id="gameArea" style="display:none;">
@@ -145,8 +168,10 @@ button:active { transform: scale(0.96); }
     <div id="colorInfo"></div>
   </div>
 
-  <div style="text-align:center; margin:10px 0;"><strong>Tu mano</strong> <span id="playerTeam"></span></div>
-  <div class="hand" id="playerHand"></div>
+  <div class="hand-container">
+    <div style="text-align:center; margin:5px 0;"><strong>Tu mano</strong> <span id="playerTeam"></span></div>
+    <div class="hand" id="playerHand"></div>
+  </div>
 
   <div class="controls">
     <button onclick="drawCard()">Robar carta</button>
@@ -157,11 +182,17 @@ button:active { transform: scale(0.96); }
 </div>
 
 <script>
+// Fullscreen helper for apps
+function requestFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen();
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+
 const teams = {
   azul: {
     name: 'DBZ',
     characters: ['Bulma', 'Milk', 'Videl', 'Android 18'],
-    // Imágenes locales (pon las fotos en la carpeta /images/)
     images: {
       'Bulma': 'images/bulma1.jpg',
       'Android 18': 'images/android18.jpg',
@@ -248,7 +279,8 @@ function shuffle(a) {
 function selectTeam(team) {
   playerTeam = team;
   document.getElementById('teamSelect').style.display = 'none';
-  document.getElementById('gameArea').style.display = 'block';
+  document.getElementById('gameArea').style.display = 'flex';
+  requestFullscreen();
   newGame();
 }
 
@@ -383,7 +415,7 @@ function render() {
   playerHand.forEach((c, i) => {
     const div = document.createElement('div');
     div.className = `card color-${c.color}`;
-    let content = `<div style="flex:1; display:flex; flex-direction:column; justify-content:center;">`;
+    let content = `<div style="flex:1; display:flex; flex-direction:column; justify-content:center; width:100%;">`;
     if (c.image) {
       content += `<img src="${c.image}" alt="${c.character}" onerror="this.style.display='none'">`;
     }
@@ -411,6 +443,9 @@ function log(msg) {
   const l = document.getElementById('log');
   l.innerHTML = `<div>• ${msg}</div>` + l.innerHTML;
 }
+
+// Auto-request fullscreen on first interaction in packaged apps
+document.addEventListener('click', requestFullscreen, { once: true });
 </script>
 </body>
 </html>

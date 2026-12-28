@@ -1,29 +1,26 @@
-# Cómo generar el videojuego para Android y PC
+# Generar el aplicativo (no página web)
 
-## Requisitos previos
-- Node.js instalado (https://nodejs.org)
-- Para Android: Android Studio + SDK
+Este proyecto está preparado para empaquetarse como **aplicación nativa**:
 
-## 1. PC (Windows .exe)
+## Android (APK)
 ```bash
 npm install
-npm run build:pc
-```
-El ejecutable saldrá en la carpeta `dist/`.
-
-## 2. Android (APK)
-```bash
 npm install -g @capacitor/cli @capacitor/core
 npx cap add android
-npm run build:android
+npx cap sync android
+npx cap open android
 ```
-Luego en Android Studio: Build → Generate Signed Bundle / APK.
+En Android Studio: Build → Generate Signed Bundle / APK.
 
-## Jugar en navegador (cualquier PC o móvil)
+## PC (Windows .exe)
 ```bash
-npx serve .
+npm install
+npm install --save-dev electron electron-packager
+npm run build:pc
 ```
-O simplemente abre `index.html` en el navegador.
+El ejecutable aparece en `dist/`.
 
----
-El juego es 100% JavaScript. Puedes mejorarlo libremente.
+## Notas
+- El `index.html` está optimizado para pantalla completa y comportamiento de app.
+- Coloca las imágenes en la carpeta `images/`.
+- En dispositivos móviles el juego entra en modo inmersivo automáticamente.
