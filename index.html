@@ -27,8 +27,8 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
 }
 .top-card {
   display: inline-block;
-  width: 110px;
-  height: 160px;
+  width: 120px;
+  height: 170px;
   border-radius: 12px;
   border: 3px solid #fff;
   display: flex;
@@ -36,11 +36,19 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   justify-content: center;
   align-items: center;
   font-weight: bold;
-  font-size: 1rem;
+  font-size: 0.95rem;
   margin: 10px auto;
   box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   text-align: center;
   padding: 5px;
+  overflow: hidden;
+  position: relative;
+}
+.top-card img, .card img {
+  width: 100%;
+  height: 70%;
+  object-fit: cover;
+  border-radius: 8px 8px 0 0;
 }
 .hand {
   display: flex;
@@ -51,23 +59,24 @@ h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
   min-height: 180px;
 }
 .card {
-  width: 85px;
-  height: 125px;
+  width: 90px;
+  height: 140px;
   border-radius: 10px;
   border: 2px solid #fff;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   cursor: pointer;
   font-weight: bold;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   transition: all 0.15s;
   user-select: none;
   box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   text-align: center;
   padding: 4px;
-  line-height: 1.2;
+  overflow: hidden;
+  position: relative;
 }
 .card:active, .card:hover { transform: scale(1.08); }
 .controls {
@@ -111,8 +120,8 @@ button:active { transform: scale(0.96); }
   border-radius: 12px;
 }
 @media (max-width: 600px) {
-  .card { width: 75px; height: 110px; font-size: 0.75rem; }
-  .top-card { width: 100px; height: 145px; }
+  .card { width: 78px; height: 120px; font-size: 0.7rem; }
+  .top-card { width: 105px; height: 150px; }
   h1 { font-size: 1.5rem; }
 }
 </style>
@@ -151,7 +160,14 @@ button:active { transform: scale(0.96); }
 const teams = {
   azul: {
     name: 'DBZ',
-    characters: ['Bulma', 'Milk', 'Videl', 'Android 18']
+    characters: ['Bulma', 'Milk', 'Videl', 'Android 18'],
+    // Imágenes locales (pon las fotos en la carpeta /images/)
+    images: {
+      'Bulma': 'images/bulma1.jpg',
+      'Android 18': 'images/android18.jpg',
+      'Milk': 'images/chichi.jpg',
+      'Videl': 'images/videl.jpg'
+    }
   },
   rojo: {
     name: 'MHA',
@@ -191,23 +207,33 @@ function getRandomCharacter(color) {
   return chars[Math.floor(Math.random() * chars.length)];
 }
 
+function getCharacterImage(color, character) {
+  if (color === 'azul' && teams.azul.images[character]) {
+    return teams.azul.images[character];
+  }
+  return null;
+}
+
 function createDeck() {
   deck = [];
   colors.forEach(color => {
     numbers.forEach(n => {
       const char = getRandomCharacter(color);
-      deck.push({color, value: n, name: n.toString(), character: char});
-      if (n !== 0) deck.push({color, value: n, name: n.toString(), character: char});
+      const img = getCharacterImage(color, char);
+      deck.push({color, value: n, name: n.toString(), character: char, image: img});
+      if (n !== 0) deck.push({color, value: n, name: n.toString(), character: char, image: img});
     });
     specials.slice(0,5).forEach(s => {
       const char = getRandomCharacter(color);
-      deck.push({color, value: s.type, name: s.name, special: true, character: char});
+      const img = getCharacterImage(color, char);
+      deck.push({color, value: s.type, name: s.name, special: true, character: char, image: img});
     });
   });
   for (let i=0; i<4; i++) {
-    deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true, character: getRandomCharacter('negro')});
-    deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true, character: getRandomCharacter('negro')});
-    deck.push({color: 'negro', value: 'comer', name: 'Comer', special: true, character: getRandomCharacter('negro')});
+    const char = getRandomCharacter('negro');
+    deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true, character: char});
+    deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true, character: char});
+    deck.push({color: 'negro', value: 'comer', name: 'Comer', special: true, character: char});
   }
   shuffle(deck);
 }
@@ -357,7 +383,12 @@ function render() {
   playerHand.forEach((c, i) => {
     const div = document.createElement('div');
     div.className = `card color-${c.color}`;
-    div.innerHTML = `<div>${c.name}</div><small style="font-size:0.7rem; opacity:0.9">${c.character || c.color}</small>`;
+    let content = `<div style="flex:1; display:flex; flex-direction:column; justify-content:center;">`;
+    if (c.image) {
+      content += `<img src="${c.image}" alt="${c.character}" onerror="this.style.display='none'">`;
+    }
+    content += `<div>${c.name}</div><small style="font-size:0.65rem; opacity:0.9">${c.character || c.color}</small></div>`;
+    div.innerHTML = content;
     div.onclick = () => { if (turn==='player') playCard(playerHand, i, true); };
     handDiv.appendChild(div);
   });
@@ -365,7 +396,12 @@ function render() {
   const top = discard[discard.length-1];
   const topCard = document.getElementById('topCard');
   topCard.className = `top-card color-${top.color || currentColor}`;
-  topCard.innerHTML = `<div>${top.name}</div><small>${top.character || top.color}</small>`;
+  let topContent = '';
+  if (top.image) {
+    topContent += `<img src="${top.image}" alt="${top.character}" onerror="this.style.display='none'">`;
+  }
+  topContent += `<div>${top.name}</div><small>${top.character || top.color}</small>`;
+  topCard.innerHTML = topContent;
 
   document.getElementById('colorInfo').textContent = `Color actual: ${currentColor.toUpperCase()} (${teams[currentColor]?.name || ''})`;
   document.getElementById('status').textContent = `Turno: ${turn === 'player' ? 'TÚ' : 'IA'} | Cartas IA: ${aiHand.length} | Mazo: ${deck.length}`;
