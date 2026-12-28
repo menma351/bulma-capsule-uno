@@ -1,31 +1,27 @@
-# Bulma’s Capsule UNO (Versión Vore)
+# Bulma’s Capsule UNO
 
-Prototipo digital del juego de mesa temático del canal **Cómic Vore**.
+Videojuego temático del canal **Cómic Vore**.
 
-Basado en UNO con mecánicas y cartas especiales de tema vore / Capsule Corp / Bulma.
+## Lenguajes utilizados
+- **HTML** → estructura de la interfaz
+- **CSS** → estilos y animaciones
+- **JavaScript** → lógica del juego, IA y control (modular en `/js`)
+- **Python** → generador y validador de baraja (`python/deck_generator.py`)
+- **JSON** → configuración (`config/game_config.json`)
 
-## Cómo jugar
+## Estructura
+```
+js/          → lógica y animaciones (JavaScript)
+python/      → herramientas en Python
+config/      → configuración JSON
+css/         → estilos
+images/      → imágenes de personajes (DBZ)
+```
 
-1. Abre `index.html` en un navegador.
-2. El juego inicia automáticamente (modo 1 jugador vs IA simple).
-3. Haz clic en una carta de tu mano para jugarla si es válida.
-4. Las cartas especiales aplican sus efectos automáticamente.
+## Ejecutar
+Abre `index.html` en un navegador o empaqueta con Capacitor/Electron (ver `BUILD.md`).
 
-## Características actuales
-
-- Baraja con colores: Azul Capsule, Rojo Scarf, Amarillo Dragon Ball, Negro Vore.
-- Cartas especiales implementadas: +2, +4, Reverse, Skip, Wild, Vore, Digestión, Comer, Soft Vore, Escape, Bulma Time.
-- Validación de jugadas.
-- IA básica que intenta jugar cartas válidas y prioriza especiales.
-- Interfaz simple pero funcional (puedes expandirla).
-
-## Próximos pasos posibles
-
-- Multiplayer local (varios jugadores en la misma pantalla).
-- Mejor IA.
-- Animaciones y assets visuales.
-- Exportar reglas a PDF o integrar con generador de cartas.
-
----
-
-Creado para el canal Cómic Vore. ¡Úsalo y modifícalo libremente!
+## Generar baraja con Python
+```bash
+python python/deck_generator.py
+```

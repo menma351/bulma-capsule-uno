@@ -1,0 +1,18 @@
+{
+  "gameName": "Bulma’s Capsule UNO",
+  "version": "1.1.0",
+  "languages": ["HTML", "JavaScript", "Python", "JSON"],
+  "teams": {
+    "azul": "DBZ",
+    "rojo": "MHA"
+  },
+  "specialCards": [
+    "Vore",
+    "Digestión",
+    "Comer",
+    "Soft Vore",
+    "Escape",
+    "Bulma Time"
+  ],
+  "platforms": ["Android (Capacitor)", "PC (Electron)"]
+}
