@@ -1,0 +1,16 @@
+{
+  "name": "bulma-capsule-uno",
+  "version": "1.0.0",
+  "description": "Bulma’s Capsule UNO - Videojuego para Android y PC",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "electron": "electron .",
+    "build:android": "npx cap sync android && npx cap open android",
+    "build:pc": "electron-packager . BulmaCapsuleUNO --platform=win32 --arch=x64 --out=dist"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-packager": "^17.1.2"
+  }
+}

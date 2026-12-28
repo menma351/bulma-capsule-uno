@@ -2,31 +2,132 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Bulma’s Capsule UNO - Prototipo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bulma’s Capsule UNO</title>
 <style>
-body { font-family: Arial, sans-serif; background: #0a1a2a; color: #fff; text-align: center; padding: 20px; }
-h1 { color: #ff4466; }
-.hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0; }
-.card { width: 90px; height: 130px; border-radius: 8px; border: 2px solid #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; font-weight: bold; font-size: 14px; transition: transform 0.1s; }
-.card:hover { transform: scale(1.05); }
-.discard { margin: 20px; font-size: 18px; }
-.log { background: #111; padding: 10px; max-height: 200px; overflow-y: auto; text-align: left; font-size: 13px; }
-button { padding: 10px 20px; margin: 5px; background: #ff4466; border: none; color: white; cursor: pointer; border-radius: 5px; }
-.color-azul { background: #2196F3; }
-.color-rojo { background: #f44336; }
-.color-amarillo { background: #FFEB3B; color: #000; }
-.color-negro { background: #4a148c; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #0a1a2a 0%, #1a0a2a 100%);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+.header { padding: 15px; text-align: center; background: rgba(0,0,0,0.4); }
+h1 { color: #ff4466; font-size: 1.8rem; margin-bottom: 5px; }
+.status { font-size: 0.95rem; opacity: 0.9; }
+.game-area { padding: 10px; }
+.discard-area {
+  text-align: center;
+  margin: 15px 0;
+  padding: 15px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+}
+.top-card {
+  display: inline-block;
+  width: 110px;
+  height: 160px;
+  border-radius: 12px;
+  border: 3px solid #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin: 10px auto;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+  min-height: 180px;
+}
+.card {
+  width: 85px;
+  height: 125px;
+  border-radius: 10px;
+  border: 2px solid #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.95rem;
+  transition: all 0.15s;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.card:active, .card:hover { transform: scale(1.08); }
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  flex-wrap: wrap;
+}
+button {
+  padding: 14px 24px;
+  background: #ff4466;
+  border: none;
+  color: white;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 140px;
+}
+button:active { transform: scale(0.96); }
+.log {
+  background: rgba(0,0,0,0.6);
+  margin: 15px;
+  padding: 12px;
+  border-radius: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.color-azul { background: linear-gradient(145deg, #2196F3, #1976D2); }
+.color-rojo { background: linear-gradient(145deg, #f44336, #d32f2f); }
+.color-amarillo { background: linear-gradient(145deg, #FFEB3B, #FBC02D); color: #000; }
+.color-negro { background: linear-gradient(145deg, #6a1b9a, #4a148c); }
+@media (max-width: 600px) {
+  .card { width: 75px; height: 110px; font-size: 0.85rem; }
+  .top-card { width: 100px; height: 145px; }
+  h1 { font-size: 1.5rem; }
+}
 </style>
 </head>
 <body>
-<h1>Bulma’s Capsule UNO</h1>
-<div id="status"></div>
-<div class="discard" id="discard">Carta superior: -</div>
-<div><strong>Tu mano:</strong></div>
-<div class="hand" id="playerHand"></div>
-<button onclick="drawCard()">Robar carta</button>
-<button onclick="newGame()">Nueva partida</button>
-<div class="log" id="log"></div>
+<div class="header">
+  <h1>Bulma’s Capsule UNO</h1>
+  <div class="status" id="status">Cargando...</div>
+</div>
+
+<div class="game-area">
+  <div class="discard-area">
+    <div>Carta superior</div>
+    <div class="top-card" id="topCard">-</div>
+    <div id="colorInfo"></div>
+  </div>
+
+  <div style="text-align:center; margin:10px 0;"><strong>Tu mano</strong></div>
+  <div class="hand" id="playerHand"></div>
+
+  <div class="controls">
+    <button onclick="drawCard()">Robar carta</button>
+    <button onclick="newGame()">Nueva partida</button>
+  </div>
+
+  <div class="log" id="log"></div>
+</div>
 
 <script>
 const colors = ['azul', 'rojo', 'amarillo', 'negro'];
@@ -45,7 +146,7 @@ const specials = [
   {name: 'Bulma Time', type: 'bulmatime'}
 ];
 
-let deck = [], discard = [], playerHand = [], aiHand = [], currentColor = 'azul', turn = 'player', direction = 1;
+let deck = [], discard = [], playerHand = [], aiHand = [], currentColor = 'azul', turn = 'player';
 
 function createDeck() {
   deck = [];
@@ -54,12 +155,10 @@ function createDeck() {
       deck.push({color, value: n, name: n.toString()});
       if (n !== 0) deck.push({color, value: n, name: n.toString()});
     });
-    // specials per color
-    specials.slice(0,5).forEach(s => { // limit basic specials
+    specials.slice(0,5).forEach(s => {
       deck.push({color, value: s.type, name: s.name, special: true});
     });
   });
-  // extra black specials
   for (let i=0; i<4; i++) {
     deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true});
     deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true});
@@ -80,9 +179,9 @@ function newGame() {
   playerHand = deck.splice(0,7);
   aiHand = deck.splice(0,7);
   discard = [deck.pop()];
-  currentColor = discard[0].color;
+  currentColor = discard[0].color || 'azul';
   turn = 'player';
-  log('Nueva partida iniciada. ¡Tu turno!');
+  log('¡Nueva partida! Tu turno.');
   render();
 }
 
@@ -95,21 +194,21 @@ function isValid(card) {
 function playCard(hand, index, isPlayer) {
   const card = hand[index];
   if (!isValid(card) && isPlayer) {
-    log('Carta no válida');
+    log('Esa carta no se puede jugar ahora');
     return;
   }
   hand.splice(index, 1);
   discard.push(card);
-  currentColor = card.color === 'negro' ? currentColor : card.color;
+  if (card.color !== 'negro') currentColor = card.color;
   applyEffect(card, isPlayer);
   if (hand.length === 0) {
-    log(isPlayer ? '¡Ganaste!' : 'La IA ganó');
+    log(isPlayer ? '¡Ganaste la partida!' : 'La IA ganó');
     return;
   }
   if (hand.length === 1) log(isPlayer ? '¡Última Cápsula!' : 'IA tiene 1 carta');
   turn = turn === 'player' ? 'ai' : 'player';
   render();
-  if (turn === 'ai') setTimeout(aiTurn, 800);
+  if (turn === 'ai') setTimeout(aiTurn, 700);
 }
 
 function applyEffect(card, isPlayer) {
@@ -121,27 +220,27 @@ function applyEffect(card, isPlayer) {
       break;
     case 'plus4':
       draw(targetHand, 4);
-      currentColor = promptColor();
-      log('+4 aplicado, color cambiado');
+      currentColor = 'azul';
+      log('+4 — color cambiado a Azul');
       break;
     case 'skip':
-      turn = turn === 'player' ? 'ai' : 'player'; // extra skip
+      turn = turn === 'player' ? 'ai' : 'player';
       log('Skip');
       break;
     case 'vore':
       draw(targetHand, 3);
-      log('Vore! El objetivo roba 3 y reacciona');
+      log('Vore! Roba 3 cartas');
       break;
     case 'digestion':
       draw(targetHand, 4);
-      log('Digestión! Roba 4 y no puede jugar negro');
+      log('Digestión! Roba 4');
       break;
     case 'comer':
       draw(targetHand, 5);
       log('Comer! Roba 5');
       break;
     case 'bulmatime':
-      log('Bulma Time! Todos gritan ¡Bulma!');
+      log('Bulma Time! ¡Bulma!');
       break;
   }
 }
@@ -150,7 +249,7 @@ function draw(hand, n=1) {
   for(let i=0; i<n; i++) {
     if (deck.length === 0) {
       const top = discard.pop();
-      deck = discard;
+      deck = [...discard];
       shuffle(deck);
       discard = [top];
     }
@@ -161,10 +260,7 @@ function draw(hand, n=1) {
 function drawCard() {
   if (turn !== 'player') return;
   draw(playerHand, 1);
-  const card = playerHand[playerHand.length-1];
-  if (isValid(card)) {
-    // auto play option
-  }
+  log('Robaste una carta');
   turn = 'ai';
   render();
   setTimeout(aiTurn, 600);
@@ -172,11 +268,25 @@ function drawCard() {
 
 function aiTurn() {
   let played = false;
-  for (let i=0; i<aiHand.length; i++) {
-    if (isValid(aiHand[i])) {
-      playCard(aiHand, i, false);
-      played = true;
-      break;
+  // Prioritize specials then any valid
+  const priorities = ['comer','digestion','vore','plus4','plus2','skip'];
+  for (let p of priorities) {
+    for (let i=0; i<aiHand.length; i++) {
+      if (aiHand[i].value === p && isValid(aiHand[i])) {
+        playCard(aiHand, i, false);
+        played = true;
+        break;
+      }
+    }
+    if (played) break;
+  }
+  if (!played) {
+    for (let i=0; i<aiHand.length; i++) {
+      if (isValid(aiHand[i])) {
+        playCard(aiHand, i, false);
+        played = true;
+        break;
+      }
     }
   }
   if (!played) {
@@ -187,27 +297,29 @@ function aiTurn() {
   }
 }
 
-function promptColor() {
-  return 'azul'; // simple, in real use prompt
-}
-
 function render() {
-  document.getElementById('playerHand').innerHTML = '';
+  const handDiv = document.getElementById('playerHand');
+  handDiv.innerHTML = '';
   playerHand.forEach((c, i) => {
     const div = document.createElement('div');
     div.className = `card color-${c.color}`;
-    div.innerHTML = `<div>${c.name}</div><small>${c.color}</small>`;
+    div.innerHTML = `<div>${c.name}</div><small style="opacity:0.8">${c.color}</small>`;
     div.onclick = () => { if (turn==='player') playCard(playerHand, i, true); };
-    document.getElementById('playerHand').appendChild(div);
+    handDiv.appendChild(div);
   });
+
   const top = discard[discard.length-1];
-  document.getElementById('discard').innerHTML = `Carta superior: ${top.name} (${currentColor})`;
-  document.getElementById('status').innerHTML = `Turno: ${turn} | Cartas IA: ${aiHand.length} | Mazo: ${deck.length}`;
+  const topCard = document.getElementById('topCard');
+  topCard.className = `top-card color-${top.color || currentColor}`;
+  topCard.innerHTML = `<div>${top.name}</div><small>${top.color || ''}</small>`;
+
+  document.getElementById('colorInfo').textContent = `Color actual: ${currentColor.toUpperCase()}`;
+  document.getElementById('status').textContent = `Turno: ${turn === 'player' ? 'TÚ' : 'IA'} | Cartas IA: ${aiHand.length} | Mazo: ${deck.length}`;
 }
 
 function log(msg) {
   const l = document.getElementById('log');
-  l.innerHTML = msg + '<br>' + l.innerHTML;
+  l.innerHTML = `<div>• ${msg}</div>` + l.innerHTML;
 }
 
 newGame();

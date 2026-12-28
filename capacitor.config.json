@@ -1,0 +1,6 @@
+{
+  "appId": "com.comicvore.bulmacapsuleuno",
+  "appName": "Bulma Capsule UNO",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
