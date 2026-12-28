@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bulma’s Capsule UNO - Prototipo</title>
+<style>
+body { font-family: Arial, sans-serif; background: #0a1a2a; color: #fff; text-align: center; padding: 20px; }
+h1 { color: #ff4466; }
+.hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0; }
+.card { width: 90px; height: 130px; border-radius: 8px; border: 2px solid #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; font-weight: bold; font-size: 14px; transition: transform 0.1s; }
+.card:hover { transform: scale(1.05); }
+.discard { margin: 20px; font-size: 18px; }
+.log { background: #111; padding: 10px; max-height: 200px; overflow-y: auto; text-align: left; font-size: 13px; }
+button { padding: 10px 20px; margin: 5px; background: #ff4466; border: none; color: white; cursor: pointer; border-radius: 5px; }
+.color-azul { background: #2196F3; }
+.color-rojo { background: #f44336; }
+.color-amarillo { background: #FFEB3B; color: #000; }
+.color-negro { background: #4a148c; }
+</style>
+</head>
+<body>
+<h1>Bulma’s Capsule UNO</h1>
+<div id="status"></div>
+<div class="discard" id="discard">Carta superior: -</div>
+<div><strong>Tu mano:</strong></div>
+<div class="hand" id="playerHand"></div>
+<button onclick="drawCard()">Robar carta</button>
+<button onclick="newGame()">Nueva partida</button>
+<div class="log" id="log"></div>
+
+<script>
+const colors = ['azul', 'rojo', 'amarillo', 'negro'];
+const numbers = [0,1,2,3,4,5,6,7,8,9];
+const specials = [
+  {name: '+2', type: 'plus2'},
+  {name: '+4', type: 'plus4'},
+  {name: 'Reverse', type: 'reverse'},
+  {name: 'Skip', type: 'skip'},
+  {name: 'Wild', type: 'wild'},
+  {name: 'Vore', type: 'vore'},
+  {name: 'Digestión', type: 'digestion'},
+  {name: 'Comer', type: 'comer'},
+  {name: 'Soft Vore', type: 'softvore'},
+  {name: 'Escape', type: 'escape'},
+  {name: 'Bulma Time', type: 'bulmatime'}
+];
+
+let deck = [], discard = [], playerHand = [], aiHand = [], currentColor = 'azul', turn = 'player', direction = 1;
+
+function createDeck() {
+  deck = [];
+  colors.forEach(color => {
+    numbers.forEach(n => {
+      deck.push({color, value: n, name: n.toString()});
+      if (n !== 0) deck.push({color, value: n, name: n.toString()});
+    });
+    // specials per color
+    specials.slice(0,5).forEach(s => { // limit basic specials
+      deck.push({color, value: s.type, name: s.name, special: true});
+    });
+  });
+  // extra black specials
+  for (let i=0; i<4; i++) {
+    deck.push({color: 'negro', value: 'vore', name: 'Vore', special: true});
+    deck.push({color: 'negro', value: 'digestion', name: 'Digestión', special: true});
+    deck.push({color: 'negro', value: 'comer', name: 'Comer', special: true});
+  }
+  shuffle(deck);
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+function newGame() {
+  createDeck();
+  playerHand = deck.splice(0,7);
+  aiHand = deck.splice(0,7);
+  discard = [deck.pop()];
+  currentColor = discard[0].color;
+  turn = 'player';
+  log('Nueva partida iniciada. ¡Tu turno!');
+  render();
+}
+
+function isValid(card) {
+  const top = discard[discard.length-1];
+  if (card.special && (card.value === 'wild' || card.value === 'plus4')) return true;
+  return card.color === currentColor || card.value === top.value || card.color === 'negro';
+}
+
+function playCard(hand, index, isPlayer) {
+  const card = hand[index];
+  if (!isValid(card) && isPlayer) {
+    log('Carta no válida');
+    return;
+  }
+  hand.splice(index, 1);
+  discard.push(card);
+  currentColor = card.color === 'negro' ? currentColor : card.color;
+  applyEffect(card, isPlayer);
+  if (hand.length === 0) {
+    log(isPlayer ? '¡Ganaste!' : 'La IA ganó');
+    return;
+  }
+  if (hand.length === 1) log(isPlayer ? '¡Última Cápsula!' : 'IA tiene 1 carta');
+  turn = turn === 'player' ? 'ai' : 'player';
+  render();
+  if (turn === 'ai') setTimeout(aiTurn, 800);
+}
+
+function applyEffect(card, isPlayer) {
+  const targetHand = isPlayer ? aiHand : playerHand;
+  switch(card.value) {
+    case 'plus2':
+      draw(targetHand, 2);
+      log('+2 aplicado');
+      break;
+    case 'plus4':
+      draw(targetHand, 4);
+      currentColor = promptColor();
+      log('+4 aplicado, color cambiado');
+      break;
+    case 'skip':
+      turn = turn === 'player' ? 'ai' : 'player'; // extra skip
+      log('Skip');
+      break;
+    case 'vore':
+      draw(targetHand, 3);
+      log('Vore! El objetivo roba 3 y reacciona');
+      break;
+    case 'digestion':
+      draw(targetHand, 4);
+      log('Digestión! Roba 4 y no puede jugar negro');
+      break;
+    case 'comer':
+      draw(targetHand, 5);
+      log('Comer! Roba 5');
+      break;
+    case 'bulmatime':
+      log('Bulma Time! Todos gritan ¡Bulma!');
+      break;
+  }
+}
+
+function draw(hand, n=1) {
+  for(let i=0; i<n; i++) {
+    if (deck.length === 0) {
+      const top = discard.pop();
+      deck = discard;
+      shuffle(deck);
+      discard = [top];
+    }
+    if (deck.length) hand.push(deck.pop());
+  }
+}
+
+function drawCard() {
+  if (turn !== 'player') return;
+  draw(playerHand, 1);
+  const card = playerHand[playerHand.length-1];
+  if (isValid(card)) {
+    // auto play option
+  }
+  turn = 'ai';
+  render();
+  setTimeout(aiTurn, 600);
+}
+
+function aiTurn() {
+  let played = false;
+  for (let i=0; i<aiHand.length; i++) {
+    if (isValid(aiHand[i])) {
+      playCard(aiHand, i, false);
+      played = true;
+      break;
+    }
+  }
+  if (!played) {
+    draw(aiHand, 1);
+    log('IA roba una carta');
+    turn = 'player';
+    render();
+  }
+}
+
+function promptColor() {
+  return 'azul'; // simple, in real use prompt
+}
+
+function render() {
+  document.getElementById('playerHand').innerHTML = '';
+  playerHand.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = `card color-${c.color}`;
+    div.innerHTML = `<div>${c.name}</div><small>${c.color}</small>`;
+    div.onclick = () => { if (turn==='player') playCard(playerHand, i, true); };
+    document.getElementById('playerHand').appendChild(div);
+  });
+  const top = discard[discard.length-1];
+  document.getElementById('discard').innerHTML = `Carta superior: ${top.name} (${currentColor})`;
+  document.getElementById('status').innerHTML = `Turno: ${turn} | Cartas IA: ${aiHand.length} | Mazo: ${deck.length}`;
+}
+
+function log(msg) {
+  const l = document.getElementById('log');
+  l.innerHTML = msg + '<br>' + l.innerHTML;
+}
+
+newGame();
+</script>
+</body>
+</html>
